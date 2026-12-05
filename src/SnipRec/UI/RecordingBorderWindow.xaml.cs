@@ -6,9 +6,14 @@ namespace SnipRec.UI;
 
 public partial class RecordingBorderWindow : Window
 {
-    internal RecordingBorderWindow(PhysicalRect rect)
+    internal RecordingBorderWindow(PhysicalRect rect, bool scrolling = false)
     {
         InitializeComponent();
+        if (scrolling)
+        {
+            Frame.Triggers.Clear();
+            Frame.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x22, 0xD3, 0xEE));
+        }
         void Place()
         {
             var dpi = VisualTreeHelper.GetDpi(this);

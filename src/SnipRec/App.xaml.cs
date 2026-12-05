@@ -22,7 +22,7 @@ namespace SnipRec;
 
 public partial class App : System.Windows.Application
 {
-    private enum RecorderState { Idle, Selecting, Recording, Encoding }
+    private enum RecorderState { Idle, Selecting, Scrolling, Recording, Encoding }
 
     private sealed record Preset(HotkeyPreset Id, uint Modifiers, string Prefix, Forms.Keys Screenshot, Forms.Keys Record, Forms.Keys Pin)
     {
@@ -53,6 +53,7 @@ public partial class App : System.Windows.Application
     private SelectionOverlayWindow? _overlay;
     private RecordingBorderWindow? _border;
     private RecordingCapsuleWindow? _capsule;
+    private ScrollCapturePanelWindow? _scroll;
     private CancellationTokenSource? _cancel;
     private TaskCompletionSource? _stop;
     private Task _session = Task.CompletedTask;
@@ -219,6 +220,7 @@ public partial class App : System.Windows.Application
         L10n.SetLanguage(language);
         _overlay?.RefreshLanguage();
         _capsule?.RefreshLanguage();
+        _scroll?.RefreshLanguage();
         _toast?.RefreshLanguage();
         foreach (var pin in _pins) pin.RefreshLanguage();
         if (_capsule != null) _tray!.Text = "SnipRec - " + (_state == RecorderState.Encoding ? L10n.Encoding : L10n.Recording);
@@ -322,6 +324,11 @@ public partial class App : System.Windows.Application
         var result = _overlay?.Result;
         _state = RecorderState.Idle;
         if (result is null) return;
+        if (result.Action == ScreenshotAction.Scroll)
+        {
+            StartScroll(result.CaptureRect);
+            return;
+        }
         if (result.Action is ScreenshotAction action && result.Image is BitmapSource image)
         {
             if (action == ScreenshotAction.Pin) ShowPin(image, result.CaptureRect);
@@ -400,6 +407,38 @@ public partial class App : System.Windows.Application
         _capsule?.ShowEncoding();
         _tray!.Text = "SnipRec - " + L10n.Encoding;
         _stop!.TrySetResult();
+    }
+
+    private void StartScroll(PhysicalRect rect)
+    {
+        _state = RecorderState.Scrolling;
+        try
+        {
+            var panel = new ScrollCapturePanelWindow(rect);
+            _scroll = panel;
+            panel.Failed += ex => Notify($"{L10n.ScreenshotFailed} {ex.Message}");
+            panel.Closed += (_, _) =>
+            {
+                _border?.Close();
+                _border = null;
+                _scroll = null;
+                _state = RecorderState.Idle;
+                if (panel.Result is not { } image) return;
+                if (panel.Action == ScreenshotAction.Pin) ShowPin(image, null);
+                else _session = OutputScreenshotAsync(panel.Action, image);
+            };
+            _border = new RecordingBorderWindow(rect, scrolling: true);
+            _border.Show();
+            panel.Show();
+        }
+        catch (Exception ex)
+        {
+            _scroll?.Close();
+            _border?.Close();
+            _border = null;
+            _state = RecorderState.Idle;
+            Notify($"{L10n.ScreenshotFailed} {ex.Message}");
+        }
     }
 
     private async Task OutputScreenshotAsync(ScreenshotAction action, BitmapSource image)
@@ -598,7 +637,9 @@ public partial class App : System.Windows.Application
     {
         Dispatcher.InvokeAsync(() =>
         {
-            if (Dispatcher.HasShutdownStarted || _state != RecorderState.Idle) return;
+            if (Dispatcher.HasShutdownStarted) return;
+            _scroll?.Close();
+            if (_state != RecorderState.Idle) return;
             try { _overlay?.RefreshDesktop(); }
             catch (Win32Exception ex) { CrashLog.Write("DisplaySettingsChanged", ex); }
         });
@@ -619,6 +660,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _scroll?.Close();
         if (_overlay != null)
         {
             _overlay.SessionCompleted -= SelectionFinished;

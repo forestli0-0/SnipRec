@@ -122,6 +122,7 @@ public partial class SelectionOverlayWindow
         if (!_locked || _gesture != Gesture.None) return false;
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z) _annotations.Undo();
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) FinishScreenshot(ScreenshotAction.Save);
+        else if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.L) FinishScreenshot(ScreenshotAction.Scroll);
         else if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.T) FinishScreenshot(ScreenshotAction.Pin);
         else return false;
         return true;
@@ -174,6 +175,7 @@ public partial class SelectionOverlayWindow
     }
 
     private void UndoClick(object sender, RoutedEventArgs e) => _annotations.Undo();
+    private void ScrollClick(object sender, RoutedEventArgs e) => FinishScreenshot(ScreenshotAction.Scroll);
     private void PinClick(object sender, RoutedEventArgs e) => FinishScreenshot(ScreenshotAction.Pin);
     private void SaveClick(object sender, RoutedEventArgs e) => FinishScreenshot(ScreenshotAction.Save);
     private void CopyClick(object sender, RoutedEventArgs e) => FinishScreenshot(ScreenshotAction.Copy);
@@ -181,7 +183,7 @@ public partial class SelectionOverlayWindow
     private void FinishScreenshot(ScreenshotAction action)
     {
         if (!_locked || _rect.IsEmpty) return;
-        Result = new(_rect, _settings, action, _annotations.Composite(_snapshot, _rect));
+        Result = new(_rect, _settings, action, action == ScreenshotAction.Scroll ? null : _annotations.Composite(_snapshot, _rect));
         EndSession();
     }
 }

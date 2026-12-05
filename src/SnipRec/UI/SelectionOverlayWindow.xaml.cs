@@ -19,7 +19,7 @@ using Brushes = System.Windows.Media.Brushes;
 namespace SnipRec.UI;
 
 internal enum OverlayMode { Record, Screenshot }
-internal enum ScreenshotAction { Copy, Save, Pin }
+internal enum ScreenshotAction { Copy, Save, Pin, Scroll }
 internal sealed record SelectionResult(PhysicalRect CaptureRect, AppSettings UpdatedSettings,
     ScreenshotAction? Action = null, BitmapSource? Image = null);
 
@@ -403,6 +403,7 @@ public partial class SelectionOverlayWindow : Window
         MosaicButton.Content = L10n.Mosaic;
         UndoButton.Content = L10n.Undo;
         UndoButton.ToolTip = L10n.Undo + " (Ctrl+Z)";
+        ScrollButton.Content = L10n.WithKey(L10n.Scroll, "L");
         PinButton.Content = L10n.Pin;
         PinButton.ToolTip = L10n.Pin + " (T)";
         SaveButton.Content = L10n.Save;

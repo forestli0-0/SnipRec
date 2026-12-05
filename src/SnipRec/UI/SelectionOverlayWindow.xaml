@@ -81,6 +81,7 @@
                 <Button Tag="#38BDF8" Background="#38BDF8" Width="16" Height="16" Padding="0" x:Name="BlueButton" Click="ChooseColor"/>
                 <Button Tag="#4ADE80" Background="#4ADE80" Width="16" Height="16" Padding="0" x:Name="GreenButton" Click="ChooseColor"/>
                 <Button Tag="#FFFFFF" Background="#FFFFFF" Width="16" Height="16" Padding="0" x:Name="WhiteButton" Click="ChooseColor"/>
+                <Button x:Name="ScrollButton" Click="ScrollClick"/>
                 <Button x:Name="PinButton" Click="PinClick"/>
                 <Button x:Name="SaveButton" Click="SaveClick"/>
                 <Button x:Name="RecButton" Click="SwitchToRecord"/>

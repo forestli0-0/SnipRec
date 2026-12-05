@@ -43,6 +43,15 @@ internal static class L10n
     public static string Undo => IsEnglish ? "Undo" : "撤销";
     public static string Pin => IsEnglish ? "Pin" : "贴图";
     public static string Save => IsEnglish ? "Save" : "保存";
+    public static string Scroll => IsEnglish ? "Scroll" : "长截图";
+    public static string ScrollHint => IsEnglish ? "Scroll manually or click Auto." : "手动滚动或点击自动滚动";
+    public static string AutoScroll => IsEnglish ? "Auto Scroll" : "自动滚动";
+    public static string PauseScroll => IsEnglish ? "Pause" : "停止滚动";
+    public static string Scrolling => IsEnglish ? "Auto-scrolling…" : "正在自动滚动…";
+    public static string ScrollBottom => IsEnglish ? "No more movement" : "页面已停止移动";
+    public static string ScrollLimit => IsEnglish ? "Height limit reached" : "已达到高度上限";
+    public static string ScrollMismatch => IsEnglish ? "No overlap. Scroll back slightly." : "未找到重叠区域，请稍微向上回滚";
+    public static string ScrollInputFailed => IsEnglish ? "Wheel input unavailable. Scroll manually." : "无法发送滚轮输入，请手动滚动";
     public static string Copy => IsEnglish ? "Copy" : "复制";
     public static string Red => IsEnglish ? "Red" : "红";
     public static string Yellow => IsEnglish ? "Yellow" : "黄";
