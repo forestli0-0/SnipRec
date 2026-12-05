@@ -20,15 +20,15 @@
 
 ## 核心特性
 
-- **一气呵成的 `F1 / F2 / F3` 图频一体体验**（托盘支持 3 套热键方案一键切换，无缝取代或共存于 Snipaste）
+- **一气呵成的 `F1 / F2 / F3` 图频一体体验**（托盘支持 3 套热键方案一键切换，可无缝取代 Snipaste 或与之共存）
   - **`F1` 极速截图 & 长截图**：原生 Win32 `BitBlt` 复用缓冲定格双屏，窗口自动吸附（去阴影），像素取色放大镜（按 `C` 复制 `#RRGGBB`），轻量标注（矩形 / 箭头 / 画笔 / 马赛克 / `Ctrl+Z` 撤销），支持**长滚动截图（`L`，自动+手动双模式、自动去固定顶底栏/滚动条、实时预览、`0.5ms/帧` 极速拼接）**，以及**选区原地一键切换录屏**。
   - **`F2` 硬核录屏**：单屏自动启用 **DXGI `ddagrab` + GPU 硬件编码（NVENC / QSV / AMF）显存零拷贝直通**，跨屏/极小选区自动无缝回退；选区外 `2px` 鼠标穿透呼吸红框 + 迷你胶囊条（双重防录入 `WDA_EXCLUDEFROMCAPTURE`）。
   - **`F3` 悬浮贴图**：把截图或剪贴板图片置顶悬浮在屏幕上，支持多贴图、滚轮无级缩放（10%–500%，>200% 自动最近邻像素锐化）、`Ctrl+滚轮` 调透明度、双击/`Esc` 关闭。
-- **微信 / 聊天气泡友好**：
+- **微信 / 聊天软件友好**：
   - 录完自动保存并**自动将文件写入系统剪贴板**，切到微信 / QQ / 飞书直接 `Ctrl+V` 发送。
   - **微信友好 GIF 模式（默认开启）**：高分屏自动等比缩放 + 128 色高效调色板，超过 `4.8 MB` 自动分档降分辨率/帧率兜底，确保发微信直接内联播放预览。
 - **工程级极致性能与可靠性**：
-  - 单文件 Release 可执行程序 **< 900 KB**，常驻系统托盘零打扰，支持开机自启、实时切换 **简体中文 / English**。
+  - 单文件 Release 可执行程序 **< 1 MB**，常驻系统托盘零打扰，支持开机自启、实时切换 **简体中文 / English**。
   - 预热隐藏复用选区层 + **DWM GPU 硬件透明合成（`DwmExtendFrameIntoClientArea`）**，彻底告别 WPF `AllowsTransparency` 的 55 MB/帧 CPU 回读卡顿。
   - Windows **Job Object** 绑定 FFmpeg 子进程（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`），即使进程被强杀也绝不残留僵尸录屏进程。
 
@@ -69,7 +69,7 @@
 ### 环境要求
 - Windows 10 / 11 (x64)
 - [.NET 10 Windows Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
-- **FFmpeg**（仅录屏需要；**截图 `F1` 与贴图 `F3` 无需 FFmpeg**）：
+- **FFmpeg**（仅录屏需要；**截图 `F1`、长截图 `L` 与贴图 `F3` 无需 FFmpeg**）：
   ```powershell
   winget install Gyan.FFmpeg
   ```
@@ -81,7 +81,7 @@
 dotnet build SnipRec.sln -c Release -warnaserror
 dotnet test SnipRec.sln -c Release --no-build
 
-# 发布单文件可执行程序（< 900 KB）
+# 发布单文件可执行程序（< 1 MB）
 dotnet publish src/SnipRec/SnipRec.csproj -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -o publish
 ```
 
@@ -89,7 +89,7 @@ dotnet publish src/SnipRec/SnipRec.csproj -c Release -r win-x64 --no-self-contai
 
 ## English Overview
 
-**SnipRec** is a featherweight (< 900 KB single-file) Windows screenshot, region screen recorder, and image pinning utility built with **.NET 10 + WPF + Win32/DXGI P/Invoke**.
+**SnipRec** is a featherweight (< 1 MB single-file) Windows screenshot, region screen recorder, and image pinning utility built with **.NET 10 + WPF + Win32/DXGI P/Invoke**.
 
 - **All-in-One Workflow (`F1` / `F2` / `F3`)**:
   - **Screenshot & Scroll Capture (`F1`)**: Reusable native Win32 `BitBlt` buffer, automatic DWM window snapping, pixel magnifier & HEX color picker (`C`), crisp annotations (Rectangle, Arrow, Pen, Mosaic, unlimited `Ctrl+Z`), **long scrolling screenshot (`L`, manual + auto-scroll, sticky header/footer & scrollbar resilience, `0.5ms/frame` stitching)**, and 1-click switch from screenshot selection to recording.
