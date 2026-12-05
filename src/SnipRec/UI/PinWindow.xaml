@@ -1,0 +1,44 @@
+<Window x:Class="SnipRec.UI.PinWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal" WindowStyle="None" ResizeMode="NoResize"
+        Topmost="True" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" WindowStartupLocation="Manual" Width="1" Height="1"
+        PreviewKeyDown="OnPinKey" MouseWheel="OnWheel">
+    <Grid x:Name="Frame" Background="Transparent" SnapsToDevicePixels="True"
+          MouseLeftButtonDown="OnLeftButton">
+        <Grid.ContextMenu>
+            <ContextMenu Opened="RefreshMenu">
+                <MenuItem x:Name="CopyImageItem" Click="CopyImage"/>
+                <MenuItem x:Name="SaveImageItem" Click="SaveImage"/>
+                <Separator/>
+                <MenuItem x:Name="ResetZoomItem" Click="ResetZoom"/>
+                <MenuItem x:Name="ResetOpacityItem" Click="ResetOpacity"/>
+                <Separator/>
+                <MenuItem x:Name="ClosePinItem" Click="ClosePin"/>
+                <MenuItem x:Name="CloseAllItem" Click="CloseAll"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
+        <Border BorderBrush="#50000000" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.45"/>
+            </Border.Effect>
+        </Border>
+        <Image x:Name="Picture" Stretch="Fill"/>
+        <Border x:Name="Outline" IsHitTestVisible="False">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=Frame}" Value="True">
+                            <Setter Property="BorderBrush" Value="#9922D3EE"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                            <Setter Property="BorderBrush" Value="#9922D3EE"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+        </Border>
+    </Grid>
+</Window>

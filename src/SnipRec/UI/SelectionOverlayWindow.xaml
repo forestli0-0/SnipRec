@@ -1,0 +1,93 @@
+<Window x:Class="SnipRec.UI.SelectionOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        Topmost="True" Background="Transparent" ShowInTaskbar="False"
+        ResizeMode="NoResize" SizeToContent="Manual" WindowStartupLocation="Manual"
+        PreviewMouseWheel="AdjustStroke" PreviewKeyDown="KeyPressed" PreviewMouseRightButtonDown="CancelRightClick">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#34343A"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Pill" CornerRadius="10" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.83"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Canvas x:Name="Surface" Background="#01000000" ClipToBounds="True">
+        <Canvas x:Name="InputLayer" Background="Transparent"
+                Width="{Binding ActualWidth, ElementName=Surface}" Height="{Binding ActualHeight, ElementName=Surface}"
+                MouseLeftButtonDown="PointerDown" MouseMove="PointerMove" MouseLeftButtonUp="PointerUp"
+                LostMouseCapture="CaptureLost">
+            <Image x:Name="Snapshot" Width="{Binding ActualWidth, ElementName=Surface}" Height="{Binding ActualHeight, ElementName=Surface}" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" IsHitTestVisible="False"/>
+            <Rectangle x:Name="Ink" IsHitTestVisible="False"/>
+            <Rectangle x:Name="MaskTop" Fill="#7A000000" IsHitTestVisible="False"/>
+            <Rectangle x:Name="MaskBottom" Fill="#7A000000" IsHitTestVisible="False"/>
+            <Rectangle x:Name="MaskLeft" Fill="#7A000000" IsHitTestVisible="False"/>
+            <Rectangle x:Name="MaskRight" Fill="#7A000000" IsHitTestVisible="False"/>
+            <Border x:Name="Outline" BorderBrush="#22D3EE" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+            <Canvas x:Name="Handles" IsHitTestVisible="False"/>
+            <Border x:Name="Badge" Background="#E618181B" CornerRadius="6" Padding="7,4" IsHitTestVisible="False">
+                <TextBlock x:Name="Dimensions" Foreground="White" FontFamily="Consolas" FontSize="13"/>
+            </Border>
+        </Canvas>
+        <Border x:Name="Loupe" Width="150" Height="155" Background="#F418181B" CornerRadius="8" Padding="5" Visibility="Collapsed" IsHitTestVisible="False">
+            <StackPanel>
+                <Grid Width="105" Height="105">
+                    <Image x:Name="Zoom" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    <Rectangle Width="9" Height="9" Stroke="Black" StrokeThickness="2"/>
+                    <Rectangle Width="7" Height="7" Stroke="White"/>
+                </Grid>
+                <TextBlock x:Name="Coordinates" Foreground="White" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="HexHint" Foreground="#A5F3FC" FontSize="11" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+        <Border x:Name="Toolbar" Background="#F418181B" CornerRadius="12" Padding="5" Visibility="Collapsed">
+            <Grid>
+            <StackPanel x:Name="RecordTools" Orientation="Horizontal">
+                <Button x:Name="Format" Click="ChangeFormat"/>
+                <Button x:Name="Fps" Click="ChangeFps"/>
+                <Button x:Name="Audio" Click="ChangeAudio"/>
+                <Button x:Name="Pointer" Click="ChangeCursor"/>
+                <Button x:Name="RecordButton" Background="#D73349" Click="RecordClick"/>
+                <Button x:Name="RecordCancel" Content="✕" Click="CancelClick"/>
+            </StackPanel>
+            <StackPanel x:Name="ShotTools" Orientation="Horizontal" Visibility="Collapsed">
+                <Button x:Name="RectButton" Tag="Rect" Click="ChooseTool"/>
+                <Button x:Name="ArrowButton" Tag="Arrow" Click="ChooseTool"/>
+                <Button x:Name="PenButton" Tag="Pen" Click="ChooseTool"/>
+                <Button x:Name="MosaicButton" Tag="Mosaic" Click="ChooseTool"/>
+                <Button x:Name="UndoButton" Click="UndoClick"/>
+                <Button Tag="#EF4444" Background="#EF4444" Width="16" Height="16" Padding="0" x:Name="RedButton" Click="ChooseColor"/>
+                <Button Tag="#FACC15" Background="#FACC15" Width="16" Height="16" Padding="0" x:Name="YellowButton" Click="ChooseColor"/>
+                <Button Tag="#38BDF8" Background="#38BDF8" Width="16" Height="16" Padding="0" x:Name="BlueButton" Click="ChooseColor"/>
+                <Button Tag="#4ADE80" Background="#4ADE80" Width="16" Height="16" Padding="0" x:Name="GreenButton" Click="ChooseColor"/>
+                <Button Tag="#FFFFFF" Background="#FFFFFF" Width="16" Height="16" Padding="0" x:Name="WhiteButton" Click="ChooseColor"/>
+                <Button x:Name="PinButton" Click="PinClick"/>
+                <Button x:Name="SaveButton" Click="SaveClick"/>
+                <Button x:Name="RecButton" Click="SwitchToRecord"/>
+                <Button x:Name="CopyButton" Click="CopyClick"/>
+                <Button x:Name="CancelButton" Click="CancelClick"/>
+            </StackPanel>
+            </Grid>
+        </Border>
+    </Canvas>
+</Window>

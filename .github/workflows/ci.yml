@@ -1,0 +1,38 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore SnipRec.sln
+
+      - name: Build (Release, Warnings as Errors)
+        run: dotnet build SnipRec.sln -c Release --no-restore -warnaserror
+
+      - name: Run Unit Tests
+        run: dotnet test SnipRec.sln -c Release --no-build --verbosity normal
+
+      - name: Publish Single-File Executable
+        run: dotnet publish src/SnipRec/SnipRec.csproj -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -o publish
+
+      - name: Upload Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnipRec-win-x64
+          path: publish/SnipRec.exe
+          if-no-files-found: error

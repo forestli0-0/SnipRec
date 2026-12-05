@@ -1,0 +1,32 @@
+<Window x:Class="SnipRec.UI.ToastNotificationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SnipRec" Width="392" Height="88"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Topmost="True" ShowActivated="False" ShowInTaskbar="False"
+        AllowsTransparency="True" Background="Transparent" Focusable="False">
+    <Border Margin="8" CornerRadius="12" Padding="16,0" Cursor="Hand"
+            Background="#F218181B" BorderBrush="#2EFFFFFF" BorderThickness="1"
+            MouseLeftButtonUp="RevealRecording">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.35"/>
+        </Border.Effect>
+        <Grid VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="28" Height="28" Margin="0,0,12,0">
+                <Ellipse Fill="#243BCB84"/>
+                <Path Data="M 7,14 L 12,19 L 21,9" Stroke="#62E7A4"
+                      StrokeThickness="2.5" StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Grid>
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="Summary" FontSize="14" FontWeight="SemiBold"
+                           Foreground="White" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="Subtitle" Margin="0,4,0,0" FontSize="12" Foreground="#CBCBD0"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

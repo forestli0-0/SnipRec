@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets\SnipRec.ico</ApplicationIcon>
+    <AssemblyTitle>SnipRec</AssemblyTitle>
+    <Product>SnipRec</Product>
+    <Version>1.0.0</Version>
+    <Description>Windows tray utility for screenshots, screen recording, and image pinning.</Description>
+    <Copyright>Copyright © SnipRec contributors</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF owns startup. The manifest sets DPI awareness before either UI framework initializes. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SnipRec.Tests" />
+    <Resource Include="Assets/SnipRec.ico" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+</Project>
