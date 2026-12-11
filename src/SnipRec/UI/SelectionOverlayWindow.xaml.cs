@@ -111,6 +111,8 @@ public partial class SelectionOverlayWindow : Window
         ConfigureMode(mode);
         UpdateToolbar();
         Show();
+        PositionWindow();
+        CacheDpi(PresentationSource.FromVisual(this)?.CompositionTarget);
         Activate();
         Focus();
         _pending = Mouse.GetPosition(Surface);

@@ -16,6 +16,7 @@ internal partial class PinWindow : Window
     private readonly BitmapSource _image;
     private readonly PhysicalRect? _origin;
     private double _zoom = 1;
+    private (int X, int Y)? _pendingOrigin;
     internal event Action? CopyRequested, SaveRequested, CloseAllRequested;
 
     internal PinWindow(BitmapSource image, PhysicalRect? origin)
@@ -63,6 +64,7 @@ internal partial class PinWindow : Window
             x = work.Left + (width - ImageWidth) / 2;
             y = work.Top + (height - ImageHeight) / 2;
         }
+        _pendingOrigin = (x, y);
         Place(x, y);
         UpdateChrome(VisualTreeHelper.GetDpi(this));
     }
@@ -72,8 +74,19 @@ internal partial class PinWindow : Window
         base.OnDpiChanged(oldDpi, newDpi);
         UpdateChrome(newDpi);
         // WPF applies its suggested monitor bounds before the next layout pass.
-        Dispatcher.InvokeAsync(() => { if (IsVisible) ResizeAtCurrentPosition(); },
-            System.Windows.Threading.DispatcherPriority.Loaded);
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (!IsVisible) return;
+            if (_pendingOrigin is { } pos)
+            {
+                _pendingOrigin = null;
+                Place(pos.X, pos.Y);
+            }
+            else
+            {
+                ResizeAtCurrentPosition();
+            }
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void UpdateChrome(DpiScale dpi)
