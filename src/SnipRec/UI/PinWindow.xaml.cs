@@ -26,6 +26,20 @@ internal partial class PinWindow : Window
         _image = image;
         _origin = origin;
         Picture.Source = image;
+        Loaded += OnPinLoaded;
+    }
+
+    private void OnPinLoaded(object sender, RoutedEventArgs e)
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (!IsVisible || _pendingOrigin is not { } pos) return;
+            _pendingOrigin = null;
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (!Win32Api.GetWindowRect(hwnd, out var rect) ||
+                rect.Left != pos.X - PaddingPixels || rect.Top != pos.Y - PaddingPixels)
+                Place(pos.X, pos.Y);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void RefreshMenu(object sender, RoutedEventArgs e) => RefreshLanguage();
@@ -123,6 +137,7 @@ internal partial class PinWindow : Window
 
     private void OnWheel(object sender, MouseWheelEventArgs e)
     {
+        _pendingOrigin = null;
         double steps = e.Delta / 120.0;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) AdjustOpacity(0.05 * steps);
         else SetZoom(_zoom * Math.Pow(1.1, steps));
@@ -131,6 +146,7 @@ internal partial class PinWindow : Window
 
     private void OnLeftButton(object sender, MouseButtonEventArgs e)
     {
+        _pendingOrigin = null;
         if (e.ClickCount == 2) Close();
         else if (e.LeftButton == MouseButtonState.Pressed) DragMove();
     }

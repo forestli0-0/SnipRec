@@ -13,6 +13,7 @@ internal static class Win32Api
     internal const uint WdaExcludeFromCapture = 0x11;
     internal const uint MonitorDefaultToNearest = 2;
     internal static readonly nint HwndBroadcast = 0xffff;
+    internal static readonly nint HwndTopmost = -1;
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     internal static extern int RegisterWindowMessageW(string name);

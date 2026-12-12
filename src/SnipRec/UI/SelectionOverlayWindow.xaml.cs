@@ -119,6 +119,25 @@ public partial class SelectionOverlayWindow : Window
         Hover(Pixel(_pending));
         _dirty = true;
         CompositionTarget.Rendering += RenderPending;
+        Dispatcher.InvokeAsync(VerifyPlacementAfterShow, System.Windows.Threading.DispatcherPriority.Render);
+    }
+
+    private void VerifyPlacementAfterShow()
+    {
+        if (!IsVisible) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        bool moved = !Win32Api.GetWindowRect(hwnd, out var actual) ||
+            actual.Left != Desktop.X || actual.Top != Desktop.Y ||
+            actual.Right - actual.Left != Desktop.Width || actual.Bottom - actual.Top != Desktop.Height;
+        if (moved) PositionWindow();
+        var prevFrom = _fromDevice;
+        CacheDpi(PresentationSource.FromVisual(this)?.CompositionTarget);
+        if (moved || prevFrom != _fromDevice)
+        {
+            _pending = Mouse.GetPosition(Surface);
+            if (!_locked) Hover(Pixel(_pending));
+            RenderSelection();
+        }
     }
 
     internal void EndSession()
@@ -155,8 +174,8 @@ public partial class SelectionOverlayWindow : Window
 
     private void PositionWindow()
     {
-        if (!Win32Api.SetWindowPos(new WindowInteropHelper(this).Handle, 0, Desktop.X, Desktop.Y,
-            Desktop.Width, Desktop.Height, 0x0014 /* SWP_NOACTIVATE | SWP_NOZORDER */))
+        if (!Win32Api.SetWindowPos(new WindowInteropHelper(this).Handle, Win32Api.HwndTopmost, Desktop.X, Desktop.Y,
+            Desktop.Width, Desktop.Height, 0x0030 /* SWP_NOACTIVATE | SWP_FRAMECHANGED */))
             throw new Win32Exception();
     }
 

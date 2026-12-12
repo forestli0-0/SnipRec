@@ -105,6 +105,8 @@ public partial class App : System.Windows.Application
             _overlay = new SelectionOverlayWindow(_settings);
             _overlay.SessionCompleted += SelectionFinished;
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+            SystemEvents.SessionSwitch += OnSessionSwitch;
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -645,6 +647,30 @@ public partial class App : System.Windows.Application
         });
     }
 
+    private void OnSessionSwitch(object? sender, SessionSwitchEventArgs e)
+    {
+        if (e.Reason == SessionSwitchReason.SessionUnlock) ScheduleWakeRefresh();
+    }
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume) ScheduleWakeRefresh();
+    }
+
+    private void ScheduleWakeRefresh()
+    {
+        _ = Task.Delay(500).ContinueWith(_ =>
+        {
+            if (Dispatcher.HasShutdownStarted) return;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (Dispatcher.HasShutdownStarted || _state != RecorderState.Idle) return;
+                try { _overlay?.RefreshDesktop(); }
+                catch (Win32Exception ex) { CrashLog.Write("WakeRefresh", ex); }
+            });
+        }, TaskScheduler.Default);
+    }
+
     private static void OnDispatcherException(object sender, DispatcherUnhandledExceptionEventArgs e) =>
         CrashLog.Write("Dispatcher", e.Exception);
 
@@ -660,6 +686,8 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        SystemEvents.SessionSwitch -= OnSessionSwitch;
+        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         _scroll?.Close();
         if (_overlay != null)
         {
