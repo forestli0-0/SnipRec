@@ -1,6 +1,5 @@
 using SnipRec.Localization;
 using System.ComponentModel;
-using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Threading;
@@ -375,7 +374,9 @@ public partial class App : System.Windows.Application
             string path = await Task.Run(() => recorder.StopAsync(cancel.Token));
             Trace.WriteLine($"SnipRec saved {path}");
             _lastCapture = path;
-            bool copied = _settings.AutoCopyToClipboard && await TryCopyAsync(() => System.Windows.Clipboard.SetFileDropList(new StringCollection { path }));
+            var (copied, _) = _settings.AutoCopyToClipboard
+                ? await CopyFileAsync(path)
+                : (false, null);
             _toast?.Close();
             var toast = new ToastNotificationWindow(path, copied, () => RevealCapture(path));
             _toast = toast;
@@ -456,8 +457,8 @@ public partial class App : System.Windows.Application
                 _lastCapture = path;
             }
             bool copy = action != ScreenshotAction.Save || _settings.AutoCopyToClipboard;
-            bool copied = copy && await TryCopyAsync(() => System.Windows.Clipboard.SetImage(image));
-            if (copy && !copied) Notify(L10n.ClipboardCopyFailed);
+            var (copied, blocker) = copy ? await CopyImageAsync(image) : (false, null);
+            if (copy && !copied) Notify(FormatClipboardBusy(L10n.ClipboardCopyFailed, blocker));
             if (path is null && !copied) return;
             _toast?.Close();
             var toast = path is null
@@ -507,7 +508,8 @@ public partial class App : System.Windows.Application
         var pin = new PinWindow(image, origin);
         pin.CopyRequested += async () =>
         {
-            if (!await TryCopyAsync(() => System.Windows.Clipboard.SetImage(image))) Notify(L10n.ClipboardBusy);
+            var (copied, blocker) = await CopyImageAsync(image);
+            if (!copied) Notify(FormatClipboardBusy(L10n.ClipboardBusy, blocker));
         };
         pin.SaveRequested += async () =>
         {
@@ -579,22 +581,21 @@ public partial class App : System.Windows.Application
         encoder.Save(stream);
     }
 
-    private async Task<bool> TryCopyAsync(Action copy)
+    private Task<(bool Ok, string? Blocker)> CopyImageAsync(BitmapSource image)
     {
-        for (int attempt = 0; ; attempt++)
-        {
-            try
-            {
-                await Dispatcher.InvokeAsync(copy);
-                return true;
-            }
-            catch (ExternalException)
-            {
-                if (attempt == 3) return false;
-                await Task.Delay(50);
-            }
-        }
+        if (image.CanFreeze && !image.IsFrozen) image.Freeze();
+        nint owner = _source?.Handle ?? 0;
+        return Task.Run(() => NativeClipboard.SetImageAsync(image, owner));
     }
+
+    private Task<(bool Ok, string? Blocker)> CopyFileAsync(string path)
+    {
+        nint owner = _source?.Handle ?? 0;
+        return Task.Run(() => NativeClipboard.SetFileDropAsync(path, owner));
+    }
+
+    private static string FormatClipboardBusy(string baseMessage, string? blocker) =>
+        string.IsNullOrWhiteSpace(blocker) ? baseMessage : $"{baseMessage} ({blocker})";
 
     private void RevealCapture(string path)
     {
